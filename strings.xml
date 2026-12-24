@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">NEXCHAT</string>
+    <string name="tagline">Futuristic Glass Communication Platform</string>
+    <string name="backend_not_connected">Configure optional cloud keys in Secrets panel. AI tools run live via Gemini.</string>
+    <string name="cd_nexchat_logo">NEXCHAT Emblem</string>
+    <string name="cd_welcome_hero">Futuristic floating glass chat bubbles</string>
+    <string name="cd_ai_orb">Gemini AI Assistant Core</string>
+    <string name="cd_community_banner">Global digital communities banner</string>
+</resources>

@@ -1,0 +1,239 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private authenticated user profile, theme customization, and 14-section settings stored under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "fullName": { "type": "string", "description": "User full name." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "username": { "type": "string", "description": "Unique handle." },
+        "email": { "type": "string", "description": "Private account email (owner only)." },
+        "bio": { "type": "string", "description": "Short bio." },
+        "dateOfBirth": { "type": "string", "description": "Optional date of birth." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL." },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether onboarding wizard completed." },
+        "activeSettingsProfileId": { "type": "string", "description": "Active Control Center preset ID." },
+        "accentPresetId": { "type": "string", "description": "Theme Studio accent preset." },
+        "gradientPresetId": { "type": "string", "description": "Theme Studio background preset." },
+        "fontOptionId": { "type": "string", "description": "Theme Studio font family ID." },
+        "fontScale": { "type": "number", "description": "Typography scale multiplier." },
+        "glassAlpha": { "type": "number", "description": "Glass surface opacity." },
+        "neonGlowIntensity": { "type": "number", "description": "Glow intensity." },
+        "cornerRadiusDp": { "type": "number", "description": "Card corner radius." },
+        "bubbleStyle": { "type": "string", "description": "Chat bubble style." },
+        "navBarStyle": { "type": "string", "description": "Navigation bar style." },
+        "wallpaperStyle": { "type": "string", "description": "Chat wallpaper style." },
+        "animationsEnabled": { "type": "boolean", "description": "UI animations toggle." },
+        "appIconStyle": { "type": "string", "description": "Launcher icon preview style." },
+        "notificationSound": { "type": "string", "description": "Notification sound preset." },
+        "toggles": { "type": "object", "description": "Boolean settings toggles map." },
+        "choices": { "type": "object", "description": "String dropdown settings choices map." },
+        "sliders": { "type": "object", "description": "Numeric slider settings map." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "username", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Public non-PII user discovery card allowing users to find and message each other.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "username": { "type": "string", "description": "Public handle." },
+        "bio": { "type": "string", "description": "Short public bio." },
+        "online": { "type": "boolean", "description": "Presence indicator." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "displayName", "username", "createdAt", "updatedAt"]
+    },
+    "ConversationDoc": {
+      "title": "ConversationDoc",
+      "description": "Direct or group conversation visible exclusively to its memberUids.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Conversation title." },
+        "initials": { "type": "string", "description": "Avatar initials." },
+        "conversationType": { "type": "string", "enum": ["direct", "group"], "description": "Conversation type." },
+        "createdBy": { "type": "string", "description": "Creator UID." },
+        "memberUids": { "type": "array", "description": "Bounded list of participant UIDs (max 50)." },
+        "memberNames": { "type": "array", "description": "Display names corresponding to participants." },
+        "lastMessage": { "type": "string", "description": "Latest message preview." },
+        "lastSenderId": { "type": "string", "description": "UID of last sender." },
+        "pinnedBy": { "type": "array", "description": "UIDs that pinned this thread." },
+        "archivedBy": { "type": "array", "description": "UIDs that archived this thread." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "conversationType", "createdBy", "memberUids", "createdAt", "updatedAt"]
+    },
+    "MessageDoc": {
+      "title": "MessageDoc",
+      "description": "Realtime chat message inside a conversation with denormalized memberUids for rule checks.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "text": { "type": "string" },
+        "replyToText": { "type": "string" },
+        "translatedText": { "type": "string" },
+        "attachmentLabel": { "type": "string" },
+        "voiceNote": { "type": "boolean" },
+        "voiceDurationSec": { "type": "integer" },
+        "edited": { "type": "boolean" },
+        "reactions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderName", "memberUids", "text", "createdAt", "updatedAt"]
+    },
+    "CallLogDoc": {
+      "title": "CallLogDoc",
+      "description": "User-scoped call history record stored under /users/{userId}/calls.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "peerName": { "type": "string" },
+        "peerInitials": { "type": "string" },
+        "direction": { "type": "string", "enum": ["INCOMING", "OUTGOING", "MISSED"] },
+        "video": { "type": "boolean" },
+        "group": { "type": "boolean" },
+        "durationLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "peerName", "direction", "video", "group", "durationLabel", "createdAt"]
+    },
+    "CommunityDoc": {
+      "title": "CommunityDoc",
+      "description": "Public/private community group or channel.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "communityType": { "type": "string", "enum": ["Public Group", "Private Group", "Channel"] },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "description": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "adminNames": { "type": "array" },
+        "memberCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "name", "category", "communityType", "visibility", "description", "memberUids", "memberCount", "createdAt", "updatedAt"]
+    },
+    "StoryDoc": {
+      "title": "StoryDoc",
+      "description": "Realtime status or story post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorInitials": { "type": "string" },
+        "text": { "type": "string" },
+        "emoji": { "type": "string" },
+        "backgroundPresetId": { "type": "string" },
+        "privacy": { "type": "string", "enum": ["Everyone", "Contacts", "Close Friends", "Only Me"] },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "reactions": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorInitials", "text", "emoji", "backgroundPresetId", "privacy", "visibility", "createdAt", "updatedAt"]
+    },
+    "AiThreadDoc": {
+      "title": "AiThreadDoc",
+      "description": "User-scoped persisted Gemini AI message under /users/{userId}/ai_threads.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "botId": { "type": "string" },
+        "botName": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "botId", "botName", "role", "text", "createdAt"]
+    },
+    "CallSessionDoc": {
+      "title": "CallSessionDoc",
+      "description": "Real-time Agora RTC call signaling session visible strictly to caller and callee.",
+      "type": "object",
+      "properties": {
+        "channelName": { "type": "string", "description": "Agora RTC channel identifier." },
+        "callerUid": { "type": "string" },
+        "callerName": { "type": "string" },
+        "callerInitials": { "type": "string" },
+        "calleeUid": { "type": "string" },
+        "calleeName": { "type": "string" },
+        "calleeInitials": { "type": "string" },
+        "video": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ringing", "accepted", "declined", "ended", "missed"] },
+        "participantUids": { "type": "array", "description": "Two-element list containing callerUid and calleeUid." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelName", "callerUid", "callerName", "calleeUid", "calleeName", "video", "status", "participantUids", "createdAt", "updatedAt"]
+    },
+    "FcmTokenDoc": {
+      "title": "FcmTokenDoc",
+      "description": "Owner-only FCM device token stored under /users/{userId}/fcm_tokens/{tokenId} for incoming call push notifications.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "token": { "type": "string" },
+        "platform": { "type": "string", "enum": ["android"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "token", "platform", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-only profile, theme customization, and 14-section settings document."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Non-PII user discovery profiles for starting real chats."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationDoc" },
+      "description": "Real 1:1 and group conversation metadata scoped to memberUids."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/MessageDoc" },
+      "description": "Real-time messages inside a conversation with denormalized memberUids."
+    },
+    "/users/{userId}/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallLogDoc" },
+      "description": "Owner-only call history log."
+    },
+    "/communities/{communityId}": {
+      "schema": { "$ref": "#/entities/CommunityDoc" },
+      "description": "Real public/private communities and channels."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryDoc" },
+      "description": "Real-time stories and status posts."
+    },
+    "/users/{userId}/ai_threads/{messageId}": {
+      "schema": { "$ref": "#/entities/AiThreadDoc" },
+      "description": "Persisted Gemini AI chat history per user and bot."
+    },
+    "/call_sessions/{callId}": {
+      "schema": { "$ref": "#/entities/CallSessionDoc" },
+      "description": "Real-time Agora RTC audio/video call signaling scoped to caller and callee."
+    },
+    "/users/{userId}/fcm_tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmTokenDoc" },
+      "description": "Owner-only FCM device token storage for incoming call notifications."
+    }
+  }
+}

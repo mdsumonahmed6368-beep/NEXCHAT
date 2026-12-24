@@ -1,0 +1,6 @@
+{
+  "name": "NEXCHAT",
+  "description": "Futuristic glass UI communication platform with Gemini AI tools, Theme Studio, and a modular Settings Control Center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

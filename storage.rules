@@ -1,0 +1,68 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif)');
+    }
+
+    function isVideo() {
+      return request.resource.contentType.matches('video/(mp4|webm|quicktime)');
+    }
+
+    function isAudio() {
+      return request.resource.contentType.matches('audio/(mp4|m4a|mpeg|ogg|aac|wav)');
+    }
+
+    function isSafeDoc() {
+      return request.resource.contentType.matches('application/pdf') ||
+             request.resource.contentType.matches('text/plain');
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // User profile avatars (owner write, max 5 MB image)
+    match /users/{userId}/avatar/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() &&
+                               request.auth.uid == userId &&
+                               isImage() &&
+                               request.resource.size <= 5 * 1024 * 1024;
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Chat media attachments (max 25 MB; uploader-only access in Storage Rules).
+    // IMPORTANT: Cross-service firestore.get() in Storage Rules only supports the "(default)"
+    // Firestore database, not NEXCHAT's named database. Do NOT allow unrestricted signed-in
+    // reads here. To grant peer/member reads safely, serve short-lived signed URLs from a
+    // Cloud Function that verifies conversation membership against the named Firestore DB.
+    match /conversations/{conversationId}/media/{uploaderUid}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == uploaderUid;
+      allow create: if isSignedIn() &&
+                       request.auth.uid == uploaderUid &&
+                       (isImage() || isVideo() || isAudio() || isSafeDoc()) &&
+                       request.resource.size <= 25 * 1024 * 1024;
+      allow delete: if isSignedIn() && request.auth.uid == uploaderUid;
+    }
+
+    // Story media (owner-only access, max 20 MB image/video).
+    // IMPORTANT: Storage Rules cannot verify story visibility or allowedViewerUids against
+    // NEXCHAT's named Firestore database. Keep owner-only here and mint verified signed URLs
+    // via Cloud Functions (or split verified public assets into a separate path) before enabling
+    // Storage uploads in the client.
+    match /stories/{userId}/{storyId}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if isSignedIn() &&
+                               request.auth.uid == userId &&
+                               (isImage() || isVideo()) &&
+                               request.resource.size <= 20 * 1024 * 1024;
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+  }
+}

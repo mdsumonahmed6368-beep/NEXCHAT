@@ -1,0 +1,17 @@
+{
+  "name": "nexchat-functions",
+  "private": true,
+  "description": "Firebase Cloud Functions for NEXCHAT: secure Agora RTC token minting and FCM incoming call/chat push delivery.",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "scripts": {
+    "check": "node --check index.js"
+  },
+  "dependencies": {
+    "agora-token": "^2.0.5",
+    "firebase-admin": "^13.0.1",
+    "firebase-functions": "^6.1.1"
+  }
+}
